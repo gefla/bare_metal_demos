@@ -1,0 +1,45 @@
+{
+  "nodes": {
+    "bare-metal-bootloader": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795603357,
+        "narHash": "sha256-8l8hdmRDAhpW7bjguqnipyO0pNKc5uNyLYxtiIDKTIo=",
+        "ref": "master",
+        "rev": "c524987d6bb41cacf480d09a22a370267a9f541f",
+        "revCount": 195,
+        "type": "git",
+        "url": "https://codeberg.org/wenzellabs/bare_metal_bootloader"
+      },
+      "original": {
+        "ref": "master",
+        "type": "git",
+        "url": "https://codeberg.org/wenzellabs/bare_metal_bootloader"
+      }
+    },
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 1798352418,
+        "narHash": "sha256-HyxoX4B6qSi9OVwY6Pu7vbnonVWqjkEUvfUGelIZ3W8=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "6aa7b2cef3e53e8098d6f01a7dc8f54b350f4957",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-26.11",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "root": {
+      "inputs": {
+        "bare-metal-bootloader": "bare-metal-bootloader",
+        "nixpkgs": "nixpkgs"
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}

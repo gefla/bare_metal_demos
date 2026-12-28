@@ -1,0 +1,12 @@
+.direnv/
+result
+result-*
+obj_dir/
+*.asc
+*.bin
+*.vcd
+*.fst
+*.vvp
+*.json
+*.nextpnr.log
+abc.history
