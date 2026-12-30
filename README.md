@@ -27,3 +27,7 @@ To boot a flashed slot on the badge, hold **`OK`** (Slot 1), **`LEFT`** (Slot 2)
 - [Bare Metal Hardware & Docs (Codeberg)](https://codeberg.org/wenzellabs/bare_metal) ([GitHub mirror](https://github.com/wenzellabs/bare_metal)) — Schematics, pinout, and examples
 - [Bare Metal Bootloader & `tinyprog`](https://codeberg.org/wenzellabs/bare_metal_bootloader) — Multi-slot USB bootloader and programmer
 - [Wenzel Labs on Lectronz](https://lectronz.com/stores/wenzellabs) — Hardware boards and kits
+
+## License
+
+Licensed under the [GNU General Public License v3.0](LICENSE) (`GPL-3.0-or-later`).
