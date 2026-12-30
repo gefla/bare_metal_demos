@@ -39,9 +39,11 @@ A live **1024×512 Conway's Life** (`B3/S23`) universe for the `bare_metal` Latt
 
 ## White Finger LED Telemetry (Backside)
 
-- **Index**: PSRAM read/write activity pulse.
-- **Middle**: Breathing PWM glow while badge demo mode is active (dim constant in interactive mode).
-- **Pinky**: Brief blink on each CA generation swap or button press.
+All three backside indicator LEDs are dimmed via a shared 9-bit PWM (~46.9 kHz) for comfortable viewing:
+
+- **Index**: PSRAM read/write activity pulse (3.1% duty).
+- **Middle**: Breathing PWM glow in badge demo mode (up to 11.7% duty), dim constant in interactive mode (1.6% duty).
+- **Pinky**: Brief 40 ms blink on each CA generation swap or button press (6.3% duty).
 
 ## Build, Simulate, and Flash
 

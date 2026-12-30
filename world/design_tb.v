@@ -375,6 +375,10 @@ module design_tb;
     reg [13:0] cam_x_before;
     reg [9:0]  tzoom_before;
     integer timeout;
+    integer index_low = 0;
+    integer mid_demo_low = 0;
+    integer mid_idle_low = 0;
+    integer pinky_low = 0;
 
     initial begin
         $dumpfile("design_tb.vcd");
@@ -481,6 +485,34 @@ module design_tb;
             fails = fails + 1;
         end
 
+        // Check backside indicator LED PWM duty cycles in demo mode (512-cycle window)
+        timeout = 0;
+        while (dut.ps_stretch < 16'd512 && timeout < 100_000) begin
+            @(negedge clk);
+            timeout = timeout + 1;
+        end
+        if (dut.ps_stretch < 16'd512) begin
+            $display("FAIL: ps_stretch never reached >= 512 for PWM check (ps_stretch=%0d)",
+                     dut.ps_stretch);
+            fails = fails + 1;
+        end else begin
+            index_low    = 0;
+            mid_demo_low = 0;
+            for (k = 0; k < 512; k = k + 1) begin
+                @(negedge clk);
+                if (led_index === 1'b0) index_low    = index_low + 1;
+                if (led_mid   === 1'b0) mid_demo_low = mid_demo_low + 1;
+            end
+            if (index_low == 16 && mid_demo_low > 0 && mid_demo_low <= 60)
+                $display("PASS: indicator LED demo PWM verified (index=%0d/512 mid_demo=%0d/512)",
+                         index_low, mid_demo_low);
+            else begin
+                $display("FAIL: indicator LED demo PWM out of range (index=%0d/512 mid_demo=%0d/512)",
+                         index_low, mid_demo_low);
+                fails = fails + 1;
+            end
+        end
+
         // Test 1: Press btn_right -> exits demo_mode and pans cam_x
         cam_x_before = dut.cam_x;
         btn_right = 1'b0;
@@ -493,6 +525,23 @@ module design_tb;
         else begin
             $display("FAIL: btn_right test (demo_mode=%b cam_x 0x%04h->0x%04h)",
                      dut.demo_mode, cam_x_before, dut.cam_x);
+            fails = fails + 1;
+        end
+
+        // Check backside indicator LED PWM duty cycles in interactive mode (pinky blink active)
+        mid_idle_low = 0;
+        pinky_low    = 0;
+        for (k = 0; k < 512; k = k + 1) begin
+            @(negedge clk);
+            if (led_mid   === 1'b0) mid_idle_low = mid_idle_low + 1;
+            if (led_pinky === 1'b0) pinky_low    = pinky_low + 1;
+        end
+        if (mid_idle_low == 8 && pinky_low == 32)
+            $display("PASS: indicator LED idle/blink PWM verified (mid_idle=%0d/512 pinky=%0d/512)",
+                     mid_idle_low, pinky_low);
+        else begin
+            $display("FAIL: indicator LED idle/blink PWM unexpected (mid_idle=%0d/512 pinky=%0d/512)",
+                     mid_idle_low, pinky_low);
             fails = fails + 1;
         end
 

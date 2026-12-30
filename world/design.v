@@ -384,20 +384,26 @@ module top #(
     );
 
     // ------------------------------------------------------------------
-    // Backside white finger LEDs (active-low telemetry)
-    //   led_index: stretched PSRAM activity glow
-    //   led_mid:   breathing triangle-wave PWM in demo mode, dim otherwise
-    //   led_pinky: 40 ms blink on generation swap or button press
+    // Backside white finger LEDs (active-low telemetry, 9-bit PWM dimmed)
+    //   led_index: stretched PSRAM activity glow (16/512 = 3.1% duty)
+    //   led_mid:   breathing PWM in demo mode (<= 60/512 = 11.7%),
+    //              8/512 (1.6%) idle otherwise
+    //   led_pinky: 40 ms blink on gen swap or button press (32/512 = 6.3%)
     // ------------------------------------------------------------------
+    localparam [8:0] LED_INDEX_PWM      = 9'd16;
+    localparam [8:0] LED_PINKY_PWM      = 9'd32;
+    localparam [8:0] LED_MID_IDLE_PWM   = 9'd8;
+    localparam [5:0] LED_MID_BREATH_MAX = 6'd60;
+
     reg [15:0] ps_stretch = 16'd0;
     reg [5:0]  pinky_ms = 6'd0;
-    reg [7:0]  pwm_cnt = 8'd0;
-    reg [7:0]  breath = 8'd0;
+    reg [8:0]  pwm_cnt = 9'd0;
+    reg [5:0]  breath = 6'd0;
     reg        breath_dir = 1'b0;
     reg [3:0]  breath_div = 4'd0;
 
     always @(posedge clk24) begin
-        pwm_cnt <= pwm_cnt + 8'd1;
+        pwm_cnt <= pwm_cnt + 9'd1;
 
         if (ps_activity)
             ps_stretch <= 16'hFFFF;
@@ -410,14 +416,14 @@ module top #(
             pinky_ms <= pinky_ms - 6'd1;
 
         if (ms_tick) begin
-            if (breath_div == 4'd7) begin
+            if (breath_div == 4'd15) begin
                 breath_div <= 4'd0;
                 if (!breath_dir) begin
-                    if (breath == 8'd120) breath_dir <= 1'b1;
-                    else breath <= breath + 8'd1;
+                    if (breath == LED_MID_BREATH_MAX) breath_dir <= 1'b1;
+                    else breath <= breath + 6'd1;
                 end else begin
-                    if (breath == 8'd0) breath_dir <= 1'b0;
-                    else breath <= breath - 8'd1;
+                    if (breath == 6'd0) breath_dir <= 1'b0;
+                    else breath <= breath - 6'd1;
                 end
             end else begin
                 breath_div <= breath_div + 4'd1;
@@ -425,9 +431,9 @@ module top #(
         end
     end
 
-    wire index_on = (ps_stretch != 16'd0);
-    wire mid_on   = demo_mode ? (pwm_cnt < breath) : (pwm_cnt < 8'd8);
-    wire pinky_on = (pinky_ms != 6'd0);
+    wire index_on = (ps_stretch != 16'd0) && (pwm_cnt < LED_INDEX_PWM);
+    wire mid_on   = demo_mode ? (pwm_cnt < {3'd0, breath}) : (pwm_cnt < LED_MID_IDLE_PWM);
+    wire pinky_on = (pinky_ms != 6'd0) && (pwm_cnt < LED_PINKY_PWM);
 
     assign led_index = ~index_on;
     assign led_mid   = ~mid_on;
