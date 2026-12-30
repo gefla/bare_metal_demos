@@ -1,0 +1,29 @@
+# bare_metal - 40C3 'Model Citizens' badge showpiece
+# iCE40UP5K-SG48 (QFN48)
+
+# 12 MHz crystal oscillator (dedicated clock pad)
+set_io clk           35
+
+# USB detect (held low so we do not pull D+ high)
+set_io usb_det       37
+
+# Five user buttons (active-low)
+set_io btn_ok        23
+set_io btn_up        45
+set_io btn_down      11
+set_io btn_left      44
+set_io btn_right     10
+
+# Three white backside finger LEDs (active-low)
+set_io led_index     39
+set_io led_mid       40
+set_io led_pinky     41
+
+# SK9822 / APA102-compatible 16x8 RGB LED matrix
+set_io led_power_on  46
+set_io led_di         4
+set_io led_ci         3
+
+# Shared SPI flash / PSRAM chip-selects (kept deselected / high)
+set_io spi_csn_flash 16
+set_io spi_csn_ram    6
